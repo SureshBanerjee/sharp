@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sharp Login Portal</title>
+    <link rel="icon" href="https://upload.wikimedia.org/wikipedia/en/2/20/Midnapore_College.png">
+    <style>
+        :root {
+            --bg1: #ff8a65;
+            --bg2: #7c4dff;
+            --accent: #00e5ff;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --glass: rgba(255, 255, 255, 0.08);
+            font-family: "Inter", system-ui, Arial, sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 360px;
+            max-width: 94%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+            border-radius: 16px;
+            padding: 28px;
+            color: #fff;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .logo img {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        h1 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        p.lead {
+            margin: 6px 0 18px 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 13px;
+            color: #fff;
+            opacity: 0.9;
+        }
+
+        input,
+        select {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+            color: #fff;
+            font-size: 14px;
+        }
+
+        select {
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 18px;
+            padding-right: 40px;
+        }
+
+        .btn {
+            margin-top: 6px;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #00e5ff, #7c4dff);
+            color: #051014;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform .12s, box-shadow .12s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .message.ok {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .message.err {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #fff;
+        }
+
+        .switch a {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="brand">
+            <div class="logo">
+                <img src="https://upload.wikimedia.org/wikipedia/en/2/20/Midnapore_College.png" alt="">
+            </div>
+            <div>
+                <h1 id="formTitle">Login</h1>
+                <p class="lead" id="formSubtitle">Please enter your credentials to sign in securely.</p>
+            </div>
+        </div>
+
+        <form id="authForm">
+            <div class="field">
+                <label for="role">Select Role</label>
+                <select id="role" required>
+                    <option value="" disabled selected>Select your role</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="principal">Principal</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" type="text" placeholder="Your username" required />
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" placeholder="••••••••" required />
+            </div>
+
+            <button class="btn" id="submitBtn" type="submit">Login</button>
+
+            <div class="message" id="messageBox"></div>
+
+            <div class="switch">
+                <span id="toggleText">Don't have an account? <a id="toggleForm">Register</a></span>
+            </div>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
