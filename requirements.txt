@@ -1,0 +1,10 @@
+flask
+flask_sqlalchemy
+psycopg2-binary
+flask-cors
+python-dotenv
+werkzeug
+flask-jwt-extended
+flask-migrate
+gunicorn
+PyJWT==2.9.0
