@@ -4,43 +4,23 @@ services:
     name: sharp-api
     runtime: python
     plan: free  # Change to 'starter' or higher for production
-    buildCommand: "./build.sh"
+    buildCommand: "pip install -r requirements.txt && python init_db.py && flask db upgrade"
     startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.0
       - key: SECRET_KEY
-        generateValue: true
+        value: e4a95b8b23129f3cd6f8f3c4ef23927c6a788b3022df6a6a2a4ec9f4dbdf41a7
       - key: DATABASE_URL
-        fromDatabase:
-          name: sharp-db
-          property: connectionString
+        value: postgresql://sharp_db_user:4DkFhCXZD70bcAqZBnd2VVznn0REtmCi@dpg-d407qgjipnbc73cfi710-a.oregon-postgres.render.com:5432/sharp_db_c12b
       - key: DB_HOST
-        fromDatabase:
-          name: sharp-db
-          property: host
+        value: dpg-d407qgjipnbc73cfi710-a.oregon-postgres.render.com
       - key: DB_PORT
-        fromDatabase:
-          name: sharp-db
-          property: port
+        value: 5432
       - key: DB_NAME
-        fromDatabase:
-          name: sharp-db
-          property: database
+        value: sharp_db_c12b
       - key: DB_USER
-        fromDatabase:
-          name: sharp-db
-          property: user
+        value: sharp_db_user
       - key: DB_PASS
-        fromDatabase:
-          name: sharp-db
-          property: password
+        value: 4DkFhCXZD70bcAqZBnd2VVznn0REtmCi
     autoDeploy: true
-
-  # PostgreSQL Database
-  - type: pgsql
-    name: sharp-db
-    plan: free  # Change to 'starter' or higher for production
-    databaseName: sharp_db
-    databaseUser: sharp_user
-    ipAllowList: []  # Empty list allows connections from anywhere
