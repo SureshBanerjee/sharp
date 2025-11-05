@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHARP | Teacher Analytics Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 30px 0 10px;
+      animation: fadeInDown 1s ease;
+    }
+
+    header h1 {
+      color: #38bdf8;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    .stats-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 20px 30px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+      width: 200px;
+      transition: 0.3s;
+      animation: fadeInUp 1s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      color: #38bdf8;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .chart-container {
+      margin-top: 40px;
+      width: 90%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+      animation: fadeInUp 1.2s ease;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 350px !important;
+    }
+
+    .table-container {
+      margin-top: 40px;
+      width: 90%;
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+      overflow: hidden;
+      animation: fadeInUp 1.4s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    td {
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 15px;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      text-align: center;
+      animation: fadeInUp 1.6s ease;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📊 SHARP - Teacher Analytics Dashboard</h1>
+    <p>Track class performance and attendance trends</p>
+  </header>
+
+  <div class="stats-container">
+    <div class="stat-card">
+      <div class="stat-value" id="totalStudents">42</div>
+      <div class="stat-label">Total Students</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="presentCount">38</div>
+      <div class="stat-label">Present Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="averageAttendance">90%</div>
+      <div class="stat-label">Average Attendance</div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <canvas id="attendanceChart"></canvas>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Roll No</th>
+          <th>Name</th>
+          <th>Attendance %</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="studentTable">
+        <tr><td>2560</td><td>Sourav Das</td><td>96%</td><td>✅ Regular</td></tr>
+        <tr><td>2561</td><td>Subham Shidhanta</td><td>92%</td><td>✅ Regular</td></tr>
+        <tr><td>2562</td><td>Arijit Pal</td><td>85%</td><td>⚠️ Monitor</td></tr>
+        <tr><td>2563</td><td>Suresh Banerjee</td><td>98%</td><td>✅ Excellent</td></tr>
+        <tr><td>2564</td><td>Shrabani Giri</td><td>87%</td><td>⚠️ Monitor</td></tr>
+        <tr><td>2565</td><td>Rimjhim Das</td><td>91%</td><td>✅ Regular</td></tr>
+        <tr><td>2566</td><td>Sohini Ghosh</td><td>95%</td><td>✅ Regular</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    Powered by SHARP | Smart Handling Attendance & Record Planner
+  </footer>
+
+  <script>
+    // Dummy chart data (can later link to backend analytics)
+    const ctx = document.getElementById("attendanceChart").getContext("2d");
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        datasets: [{
+          label: "Average Attendance (%)",
+          data: [88, 90, 85, 92, 91],
+          borderColor: "#38bdf8",
+          backgroundColor: "rgba(56,189,248,0.2)",
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: "#38bdf8"
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            labels: { color: "#f8fafc" }
+          }
+        },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.05)" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(255,255,255,0.05)" } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

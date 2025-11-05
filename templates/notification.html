@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHARP | Student Notifications</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      text-align: center;
+      padding: 20px;
+      background: #1e293b;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    header h1 {
+      color: #38bdf8;
+      margin: 0;
+      font-size: 1.8rem;
+    }
+
+    .notifications {
+      margin-top: 30px;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    .note {
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 6px solid #38bdf8;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+      transition: 0.3s ease;
+    }
+
+    .note:hover {
+      transform: scale(1.02);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .note h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #38bdf8;
+    }
+
+    .note p {
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .time {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔔 Student Notifications</h1>
+  </header>
+
+  <div class="notifications">
+    <div class="note">
+      <h3>✅ Attendance Marked Successfully</h3>
+      <p>Your attendance for <strong>Data Structures</strong> (10:00 AM) has been recorded successfully.</p>
+      <div class="time">Today • 10:05 AM</div>
+    </div>
+
+    <div class="note">
+      <h3>⚠️ Low Attendance Warning</h3>
+      <p>Your attendance for <strong>Operating Systems</strong> is <strong>68%</strong>. Attend upcoming classes to maintain eligibility.</p>
+      <div class="time">Yesterday • 5:20 PM</div>
+    </div>
+
+    <div class="note">
+      <h3>📅 Timetable Change</h3>
+      <p><strong>Web Technology</strong> class on Friday has been rescheduled to <strong>Saturday, 11:00 AM</strong>.</p>
+      <div class="time">2 days ago • 3:45 PM</div>
+    </div>
+
+    <div class="note">
+      <h3>🎯 Achievement Unlocked</h3>
+      <p>Congrats! You’ve maintained <strong>100% attendance</strong> in <strong>Discrete Mathematics</strong> this week.</p>
+      <div class="time">3 days ago • 8:00 PM</div>
+    </div>
+
+    <div class="note">
+      <h3>📊 Monthly Report Available</h3>
+      <p>Your October attendance summary is ready. View detailed analytics in your SHARP dashboard.</p>
+      <div class="time">4 days ago • 9:10 AM</div>
+    </div>
+  </div>
+
+  <footer>Powered by SHARP | Smart Handling Attendance & Record Planner</footer>
+</body>
+</html>

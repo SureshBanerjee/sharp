@@ -1,0 +1,46 @@
+services:
+  # Web Service (Flask App)
+  - type: web
+    name: sharp-api
+    runtime: python
+    plan: free  # Change to 'starter' or higher for production
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sharp-db
+          property: connectionString
+      - key: DB_HOST
+        fromDatabase:
+          name: sharp-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: sharp-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: sharp-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: sharp-db
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: sharp-db
+          property: password
+    autoDeploy: true
+
+  # PostgreSQL Database
+  - type: pgsql
+    name: sharp-db
+    plan: free  # Change to 'starter' or higher for production
+    databaseName: sharp_db
+    databaseUser: sharp_user
+    ipAllowList: []  # Empty list allows connections from anywhere

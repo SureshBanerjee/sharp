@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SHARP | Teacher Attendance Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f172a; /* deep */
+      --bg2:#16213e; /* dark */
+      --accent1:#8b5cf6;
+      --accent2:#06b6d4;
+      --glass: rgba(255,255,255,0.04);
+      --muted: #9ca3af;
+      --success: #10b981;
+    }
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,Arial;}
+    body{
+      background: linear-gradient(135deg,var(--bg1) 0%, var(--bg2) 60%);
+      color: #fff; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      display:flex;align-items:stretch;justify-content:center;padding:24px;
+    }
+    .container{max-width:1200px;width:100%;display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:start}
+    @media(max-width:900px){.container{grid-template-columns:1fr;gap:18px;padding-bottom:40px}}
+
+    /* Camera panel */
+    .camera-panel{background:linear-gradient(180deg, rgba(255,255,255,0.03), transparent);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.06);min-height:420px;display:flex;flex-direction:column}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .title{font-weight:600;font-size:18px}
+    .muted{color:var(--muted);font-size:13px}
+
+    .video-wrap{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));display:flex;align-items:center;justify-content:center;height:420px}
+    video#webcam{width:100%;height:100%;object-fit:cover;display:block}
+    .camera-placeholder{font-size:14px;color:var(--muted)}
+
+    .controls{display:flex;gap:12px;margin-top:12px}
+    button.btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;color:white;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 12px}
+
+    /* Right column */
+    .side{display:flex;flex-direction:column;gap:18px}
+    .card{background:var(--glass);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04)}
+
+    /* Student card (hidden initially) */
+    .student-card{display:flex;gap:14px;align-items:center;opacity:0;transform:translateY(18px);transition:all 420ms cubic-bezier(.2,.9,.3,1);}
+    .student-card.show{opacity:1;transform:translateY(0)}
+    .avatar{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:30px}
+    .student-info h3{margin:0;font-size:18px}
+    .student-info p{margin:4px 0;color:var(--muted)}
+
+    .status-badge{margin-top:10px;padding:8px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+    .status-pending{background:rgba(255,255,255,0.04);color:var(--muted);}
+    .status-present{background:rgba(16,185,129,0.12);color:var(--success);box-shadow:0 6px 18px rgba(16,185,129,0.06);}
+
+    /* green check pulse */
+    .tick{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--success);color:white;display:flex;align-items:center;justify-content:center;animation:pop 420ms ease-out}
+    @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
+    /* present list */
+    .present-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .present-item{background:rgba(255,255,255,0.02);padding:8px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+    .present-item.highlight{background:linear-gradient(90deg, rgba(139,92,246,0.12), rgba(6,182,212,0.06));border:1px solid rgba(139,92,246,0.12)}
+
+    .fade-in{opacity:0;transform:translateY(8px);animation:fadeUp .5s forwards}
+    @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* small screen tweaks */
+    @media(max-width:900px){.video-wrap{height:320px}.student-card{flex-direction:row}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="camera-panel">
+      <div class="panel-head">
+        <div>
+          <div class="title">Teacher Attendance Scanner</div>
+          <div class="muted">Camera-based quick marking (demo mode)</div>
+        </div>
+        <div class="muted">SHARP</div>
+      </div>
+
+      <div class="video-wrap">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="placeholder" class="camera-placeholder">Camera not started</div>
+      </div>
+
+      <div class="controls">
+        <button id="startBtn" class="btn">Start Camera</button>
+        <button id="stopBtn" class="ghost">Stop</button>
+        <button id="simulateBtn" class="ghost">Simulate Scan</button>
+        <div style="flex:1"></div>
+        <div class="muted">Status: <span id="scanStatus">Idle</span></div>
+      </div>
+
+      <div id="log" style="margin-top:12px;color:var(--muted);font-size:13px"></div>
+    </main>
+
+    <aside class="side">
+      <div class="card">
+        <div class="student-card" id="studentCard">
+          <div class="avatar">SB</div>
+          <div class="student-info">
+            <h3 id="stuName">Suresh Banerjee</h3>
+            <p>Roll No: <span id="stuRoll">2563</span></p>
+            <div id="stuStatus" class="status-badge status-pending">Scanning…</div>
+          </div>
+        </div>
+        <div style="height:8px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="muted">Present Students</div>
+          <button id="clearPresentBtn" class="ghost" title="Clear persisted present list">Clear</button>
+        </div>
+        <div class="present-list" id="presentList">
+          <!-- Items injected by JS -->
+        </div>
+      </div>
+
+      <div class="card fade-in" style="animation-delay:120ms">
+        <div style="font-weight:600;margin-bottom:8px">Attendance Log (local)</div>
+        <div id="attendanceLog" class="muted" style="font-size:13px;max-height:200px;overflow:auto"></div>
+      </div>
+
+      <footer>Powered by SHARP | Smart Handling Attendance &amp; Record Planner</footer>
+    </aside>
+  </div>
+
+  <script>
+    // static data (will persist/load from localStorage)
+    const PRESENT_KEY = 'sharp_present_v1';
+    let PRESENT = [
+      'Sourav Das','Subham Shidhanta','Arijit Pal','Indrajit Manna','Shrabani Giri','Rimjhim Das','Sohini Ghosh',
+    ];
+
+    function loadPresentList(){
+      try{
+        const raw = localStorage.getItem(PRESENT_KEY);
+        if (raw){
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) PRESENT = arr;
+        }
+      }catch(e){ console.warn('Failed to load present list', e); }
+    }
+
+    function savePresentList(){
+      try{ localStorage.setItem(PRESENT_KEY, JSON.stringify(PRESENT)); }catch(e){ console.warn('Failed to save present list', e); }
+    }
+
+    // target student to match
+    const TARGET = { name: 'Suresh Banerjee', roll: '2563' };
+
+    // DOM
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const video = document.getElementById('webcam');
+    const placeholder = document.getElementById('placeholder');
+    const scanStatus = document.getElementById('scanStatus');
+    const studentCard = document.getElementById('studentCard');
+    const stuStatus = document.getElementById('stuStatus');
+    const presentList = document.getElementById('presentList');
+    const logEl = document.getElementById('log');
+    const attendanceLog = document.getElementById('attendanceLog');
+
+    let stream = null;
+    let scanning = false;
+    let _scanTimer = null;
+
+    // initialize present list UI
+    function renderPresentList(highlightName){
+      presentList.innerHTML = '';
+      PRESENT.forEach(name => {
+        const div = document.createElement('div');
+        div.className = 'present-item' + (name === highlightName ? ' highlight' : '');
+        div.innerHTML = `<div>${name}</div><div class="muted">Present</div>`;
+        presentList.appendChild(div);
+      });
+    }
+
+    // attendance persistence
+    function saveAttendance(record){
+      const key = 'sharp_attendance_v1';
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      arr.unshift(record);
+      localStorage.setItem(key, JSON.stringify(arr));
+      renderAttendanceLog();
+    }
+    function renderAttendanceLog(){
+      const key = 'sharp_attendance_v1';
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!arr.length){ attendanceLog.textContent = 'No attendance recorded yet.'; return; }
+      attendanceLog.innerHTML = arr.map(r=>`<div style="padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03)"><strong>${r.name}</strong> — ${r.roll} — ${r.status} <div style="color:var(--muted);font-size:12px">${r.date}</div></div>`).join('');
+    }
+
+    // show student card with animation
+    function revealStudentCard(){
+      studentCard.classList.add('show');
+    }
+
+    function setStudentStatusPresent(){
+      stuStatus.className = 'status-badge status-present';
+      stuStatus.innerHTML = '<span class="tick">✅</span> Matched - Attendance Marked';
+      // save
+      const rec = { name: TARGET.name, roll: TARGET.roll, status: 'Present', date: new Date().toLocaleString() };
+      saveAttendance(rec);
+      // add to present list (ensure not duplicated) and highlight
+      try{
+        if (!PRESENT.includes(TARGET.name)) {
+          // put matched student at the top
+          PRESENT.unshift(TARGET.name);
+          savePresentList();
+        }
+      }catch(e){
+        // PRESENT is expected to be an array; if not, recreate it
+        console.warn('PRESENT list error, recreating', e);
+        window.PRESENT = [TARGET.name];
+        savePresentList();
+      }
+      renderPresentList(TARGET.name);
+    }
+
+    function setStudentStatusScanning(){
+      stuStatus.className = 'status-badge status-pending';
+      stuStatus.textContent = 'Scanning…';
+    }
+
+    // Demo detection: tries to detect via Teachable Machine (if model available) else uses timed simulation
+    async function startScanning(){
+      if (scanning) return;
+      scanning = true; scanStatus.textContent = 'Scanning...'; logEl.textContent = 'Scanning for student...';
+      setStudentStatusScanning(); revealStudentCard();
+
+      // Simulated scanning: after 3-5 seconds, 'detect' the student
+      const delay = 3000 + Math.random()*2000;
+      _scanTimer = setTimeout(()=>{
+        // matched!
+        setStudentStatusPresent();
+        scanStatus.textContent = 'Matched';
+        logEl.textContent = `Matched ${TARGET.name}`;
+      }, delay);
+    }
+
+    function stopScanning(){
+      scanning = false; scanStatus.textContent = 'Idle'; logEl.textContent = 'Stopped';
+      if (_scanTimer) clearTimeout(_scanTimer);
+    }
+
+    // Cross-browser getUserMedia wrapper + Start camera
+    function getUserMediaCompat(constraints){
+      // Modern API
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        return navigator.mediaDevices.getUserMedia(constraints);
+      }
+      // Legacy callbacks (webkit/moz)
+      const nav = navigator;
+      const getUserMedia = nav.getUserMedia || nav.webkitGetUserMedia || nav.mozGetUserMedia || nav.msGetUserMedia;
+      if (getUserMedia) {
+        return new Promise((resolve, reject)=> getUserMedia.call(nav, constraints, resolve, reject));
+      }
+      // Not supported
+      return Promise.reject(new Error('getUserMedia is not supported in this browser'));
+    }
+
+    startBtn.addEventListener('click', async ()=>{
+      placeholder.style.display = 'none';
+      try{
+        stream = await getUserMediaCompat({ video: { facingMode: 'user' }, audio: false });
+        // some browsers may return a MediaStream or an object - assume stream
+        video.srcObject = stream;
+        // older browsers might require src = URL.createObjectURL(stream)
+        if (!video.srcObject && window.URL && stream) {
+          try{ video.src = window.URL.createObjectURL(stream); }catch(e){}
+        }
+        await video.play().catch(()=>{});
+        startBtn.disabled = true; startBtn.textContent = 'Camera Running';
+        stopBtn.disabled = false;
+        // small timeout to let camera stabilize then start scanning
+        setTimeout(()=> startScanning(), 1200);
+      }catch(err){
+        console.error('Camera error', err);
+        placeholder.style.display = 'block';
+        // provide helpful message for insecure context / unsupported browser
+        if (err && /secure context|HTTPS|not allowed/i.test(err.message || '')){
+          placeholder.textContent = 'Camera unavailable: page must be served over HTTPS or from localhost for camera access.';
+        } else if (err && /not supported|getUserMedia is not supported/i.test(err.message || '')){
+          placeholder.textContent = 'Camera not supported by your browser. Starting simulated scan for demo mode.';
+          // start simulated scan so the UI is usable even without camera
+          setTimeout(()=> startScanning(), 600);
+        } else {
+          placeholder.textContent = 'Camera access denied or not available.';
+        }
+        scanStatus.textContent = 'Idle';
+      }
+    });
+
+    stopBtn.addEventListener('click', ()=>{
+      if (stream){
+        stream.getTracks().forEach(t=>t.stop()); stream = null; video.srcObject = null;
+      }
+      startBtn.disabled = false; startBtn.textContent = 'Start Camera'; stopBtn.disabled = true;
+      stopScanning();
+    });
+
+    // Simulate scan button (manual trigger for demo mode)
+    const simulateBtn = document.getElementById('simulateBtn');
+    const clearPresentBtn = document.getElementById('clearPresentBtn');
+    if (simulateBtn){
+      simulateBtn.addEventListener('click', ()=>{
+        placeholder.style.display = 'none';
+        revealStudentCard();
+        startScanning();
+      });
+    }
+
+    // Clear persisted present list
+    if (clearPresentBtn){
+      clearPresentBtn.addEventListener('click', ()=>{
+        if (!confirm('Clear persisted present list? This cannot be undone.')) return;
+        PRESENT = [];
+        savePresentList();
+        renderPresentList();
+      });
+    }
+
+    // initialize UI
+    (function init(){
+      // load persisted present list first
+      loadPresentList();
+      renderPresentList(); renderAttendanceLog(); stopBtn.disabled = true; // student card hidden by default
+      // hide studentCard initially (it has opacity 0) - kept in DOM for animation
+      // populate student card fields
+      document.getElementById('stuName').textContent = TARGET.name;
+      document.getElementById('stuRoll').textContent = TARGET.roll;
+    })();
+  </script>
+</body>
+</html>

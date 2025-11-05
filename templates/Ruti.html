@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>College Weekly Routine</title>
+  <style>
+    /* -------- Base Styles -------- */
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e40af 0%, #3b82f6 35%, #ec4899 70%, #f43f5e 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.15), transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.15), transparent 50%);
+      pointer-events: none;
+    }
+
+    h1 {
+      font-size: 36px;
+      letter-spacing: 2px;
+      margin-bottom: 35px;
+      color: #ffffff;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* -------- Day Cards -------- */
+    .week {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1400px;
+      position: relative;
+      z-index: 1;
+      padding: 0 10px;
+    }
+
+    @media (min-width: 768px) {
+      .week {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .week {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .day-card {
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3));
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      padding: 22px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 2px solid #3b82f6;
+      -webkit-backdrop-filter: blur(15px);
+      backdrop-filter: blur(15px);
+      transform: translateY(0);
+      position: relative;
+      overflow: hidden;
+      background-color: rgba(15, 23, 42, 0.6);
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .day-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+      transform: rotate(45deg);
+      transition: all 0.5s ease;
+    }
+
+    .day-card:hover::before {
+      left: 100%;
+    }
+
+    .day-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 15px 45px rgba(59, 130, 246, 0.4), 0 0 20px rgba(37, 99, 235, 0.3);
+      border-color: #60a5fa;
+    }
+
+    .day-card.today {
+      background: linear-gradient(145deg, rgba(30, 58, 138, 0.85), rgba(17, 24, 39, 0.95));
+      border: 2px solid #1e3a8a;
+      box-shadow: 0 0 25px rgba(30, 58, 138, 0.6), 0 0 40px rgba(37, 99, 235, 0.4);
+      transform: scale(1.05);
+    }
+    
+    .day-card.today .day-title {
+      color: #93c5fd;
+    }
+    
+    .day-card.today li {
+      background: linear-gradient(90deg, rgba(30, 58, 138, 0.5), rgba(17, 24, 39, 0.6));
+      border-left-color: #3b82f6;
+      color: #dbeafe;
+    }
+
+    .day-title {
+      font-size: 26px;
+      margin-bottom: 15px;
+      color: #bfdbfe;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(59, 130, 246, 0.4);
+    }
+
+    ul {
+      list-style: none;
+      line-height: 1.9;
+      padding-left: 0;
+      font-size: 14px;
+      position: relative;
+      z-index: 1;
+      flex-grow: 1;
+    }
+
+    li {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3));
+      margin: 10px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 3px solid #3b82f6;
+      border-right: 1px solid rgba(59, 130, 246, 0.5);
+      transition: all 0.3s ease;
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      background-color: rgba(15, 23, 42, 0.4);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    li:hover {
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.4), rgba(219, 39, 119, 0.4));
+      border-left-color: #ec4899;
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+      background-color: rgba(15, 23, 42, 0.5);
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 14px;
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+      color: #ffffff;
+    }
+
+    @keyframes glow {
+      0%, 100% { 
+        box-shadow: 0 0 25px rgba(30, 58, 138, 0.6), 0 0 40px rgba(37, 99, 235, 0.4);
+      }
+      50% { 
+        box-shadow: 0 0 30px rgba(30, 58, 138, 0.7), 0 0 45px rgba(37, 99, 235, 0.5);
+      }
+    }
+
+    .today .day-title {
+      animation: glow 2s infinite;
+    }
+  </style>
+</head>
+<body>
+  <h1>📅 College Routine (Mon - Sat)</h1>
+  <div class="week">
+    <div class="day-card" id="monday">
+      <div class="day-title">Monday</div>
+      <ul>
+        <li>08:30 - 09:30 → Physics (Mechanics)</li>
+        <li>09:45 - 10:45 → Mathematics</li>
+        <li>11:00 - 12:00 → Java Programming</li>
+        <li>13:00 - 14:00 → English Communication</li>
+        <li>15:00 - 16:00 → Bengali Literature</li>
+      </ul>
+    </div>
+
+    <div class="day-card" id="tuesday">
+      <div class="day-title">Tuesday</div>
+      <ul>
+        <li>08:30 - 09:30 → Chemistry</li>
+        <li>09:45 - 10:45 → Java Lab</li>
+        <li>11:00 - 12:00 → Data Structures</li>
+        <li>13:00 - 14:00 → Physics Lab</li>
+        <li>15:00 - 16:00 → Sports / Library</li>
+      </ul>
+    </div>
+
+    <div class="day-card" id="wednesday">
+      <div class="day-title">Wednesday</div>
+      <ul>
+        <li>08:30 - 09:30 → Discrete Mathematics</li>
+        <li>09:45 - 10:45 → Computer Networks</li>
+        <li>11:00 - 12:00 → Java Programming</li>
+        <li>13:00 - 14:00 → Soft Skills</li>
+        <li>15:00 - 16:00 → Group Study</li>
+      </ul>
+    </div>
+
+    <div class="day-card" id="thursday">
+      <div class="day-title">Thursday</div>
+      <ul>
+        <li>08:30 - 09:30 → Physics</li>
+        <li>09:45 - 10:45 → Data Structures Lab</li>
+        <li>11:00 - 12:00 → Communication Lab</li>
+        <li>13:00 - 14:00 → English</li>
+        <li>15:00 - 16:00 → Self-Study</li>
+      </ul>
+    </div>
+
+    <div class="day-card" id="friday">
+      <div class="day-title">Friday</div>
+      <ul>
+        <li>08:30 - 09:30 → Operating Systems</li>
+        <li>09:45 - 10:45 → Java Lab</li>
+        <li>11:00 - 12:00 → Web Technologies</li>
+        <li>13:00 - 14:00 → Seminar</li>
+        <li>15:00 - 16:00 → Sports</li>
+      </ul>
+    </div>
+
+    <div class="day-card" id="saturday">
+      <div class="day-title">Saturday</div>
+      <ul>
+        <li>08:30 - 09:30 → Workshop / Project</li>
+        <li>09:45 - 10:45 → Revision</li>
+        <li>11:00 - 12:00 → Viva Practice</li>
+        <li>13:00 - 14:00 → Cultural Activity</li>
+        <li>15:00 - 16:00 → Half Day / Feedback Session</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>✨ Developed with ❤ using HTML, CSS & JS ✨</footer>
+
+  <script>
+    // আজকের দিন highlight করা
+    const todayIndex = new Date().getDay(); // 0=Sunday, 1=Monday, ...
+    const days = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+    const todayId = days[todayIndex];
+    const todayCard = document.getElementById(todayId);
+    if(todayCard){
+      todayCard.classList.add("today");
+    }
+  </script>
+</body>
+</html>

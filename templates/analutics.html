@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHARP | Student Analytics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px;
+      background: rgba(56, 189, 248, 0.15);
+      text-align: center;
+      color: #38bdf8;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      backdrop-filter: blur(5px);
+    }
+
+    .container {
+      margin-top: 30px;
+      width: 90%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      padding: 20px 25px;
+      width: 100%;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+    }
+
+    .card h2 {
+      color: #38bdf8;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+    }
+
+    .summary div {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: 300px !important;
+    }
+
+    .alert {
+      margin-top: 10px;
+      padding: 10px 15px;
+      background: rgba(250, 204, 21, 0.2);
+      color: #facc15;
+      border-left: 4px solid #facc15;
+      border-radius: 8px;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .badge {
+      background: #22c55e;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .low-attendance {
+      background: #ef4444;
+      color: white;
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>🎓 SHARP – Student Analytics Dashboard</header>
+
+  <div class="container">
+    <!-- Student Info -->
+    <div class="card">
+      <h2>👤 Student Profile</h2>
+      <p><strong>Name:</strong> Suresh Banerjee</p>
+      <p><strong>Roll No:</strong> 2560</p>
+      <p><strong>Department:</strong> Computer Science</p>
+      <p><strong>Semester:</strong> 2nd</p>
+    </div>
+
+    <!-- Attendance Summary -->
+    <div class="card">
+      <h2>📊 Attendance Summary</h2>
+      <div class="summary">
+        <div>
+          <h3>Overall</h3>
+          <h1 style="color:#38bdf8;">92%</h1>
+          <span class="badge">Excellent</span>
+        </div>
+        <div>
+          <h3>Last Week</h3>
+          <h1 style="color:#facc15;">85%</h1>
+          <span class="badge">Good</span>
+        </div>
+        <div>
+          <h3>Target</h3>
+          <h1 style="color:#22c55e;">75%</h1>
+          <span>On Track</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject Wise Chart -->
+    <div class="card">
+      <h2>📘 Subject-wise Attendance</h2>
+      <canvas id="subjectChart"></canvas>
+    </div>
+
+    <!-- Attendance Trend -->
+    <div class="card">
+      <h2>📈 Weekly Attendance Trend</h2>
+      <canvas id="trendChart"></canvas>
+    </div>
+
+    <!-- Alerts -->
+    <div class="card">
+      <h2>⚠️ Alerts & Insights</h2>
+      <div class="alert">You missed 2 classes in the last 7 days. Stay consistent!</div>
+      <div class="alert">Math attendance dropped below 75%. Focus on improvement.</div>
+    </div>
+  </div>
+
+  <footer>Powered by SHARP | Smart Handling Attendance & Record Planner</footer>
+
+  <script>
+    // Subject-wise attendance chart
+    const ctx1 = document.getElementById('subjectChart').getContext('2d');
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Math', 'Physics', 'Programming', 'DSA', 'OS'],
+        datasets: [{
+          label: 'Attendance (%)',
+          data: [70, 90, 95, 85, 92],
+          backgroundColor: ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa']
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        }
+      }
+    });
+
+    // Weekly trend chart
+    const ctx2 = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        datasets: [{
+          label: 'Attendance %',
+          data: [88, 92, 90, 95, 85, 87],
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56,189,248,0.2)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: { beginAtZero: true, max: 100 }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
